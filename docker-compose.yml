@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./api_service
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+
+  worker:
+    build: ./worker_service
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MAX_WORKERS=3
+      - MAX_RETRIES=3
+    depends_on:
+      - redis 
